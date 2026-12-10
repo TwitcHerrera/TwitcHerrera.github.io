@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Herrera92__ · Bienvenidos al chiquero</title>
-  <link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:search" content="Página de un streamer de Twitch llamado Herrera92__ que juega Dead by Daylight y League of Legends. Estilo gamer oscuro con azul eléctrico y un cerdo mascota con bate. Incluye los juegos, cuándo hace directo y enlaces a Twitch, Discord, TikTok, Instagram y YouTube.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +104,16 @@ footer{padding:1.5rem 1.25rem 3rem;text-align:center;color:var(--mute)}
   <section class="when-box">
     <h2>Contacto</h2>
     <p class="when" style="margin-bottom:1.25rem">Para colaboraciones y propuestas:</p>
-    <a class="btn" href="mailto:twitcherrera@gmail.com">Escríbeme un correo</a>
+    <a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=twitcherrera@gmail.com&su=Colaboraci%C3%B3n%20con%20Herrera92__" target="_blank" rel="noopener">Escríbeme un correo</a>
+    <p style="margin-top:1rem;font-size:.95rem">¿Prefieres tu app de correo? <a href="mailto:twitcherrera@gmail.com?subject=Colaboraci%C3%B3n%20con%20Herrera92__" target="_top" style="color:inherit;text-decoration:underline">Pulsa aquí</a> o escríbeme a <strong>twitcherrera@gmail.com</strong> <button type="button" class="btn" id="copy-mail" style="border:0;cursor:pointer;padding:.4rem .9rem;min-height:0;font-size:.9rem;margin-left:.4rem">Copiar</button></p>
+    <script>
+    document.getElementById('copy-mail').addEventListener('click',function(){
+      var b=this,t='twitcherrera@gmail.com';
+      function ok(){b.textContent='¡Copiado!';setTimeout(function(){b.textContent='Copiar';},2000);}
+      try{navigator.clipboard.writeText(t).then(ok,function(){});}catch(e){}
+      try{var i=document.createElement('input');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');document.body.removeChild(i);ok();}catch(e){}
+    });
+    </script>
   </section>
 </main>
 <footer>© 2026 Herrera92__</footer>
