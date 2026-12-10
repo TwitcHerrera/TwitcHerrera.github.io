@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="La Guarida del Cochino: comunidad de Herrera92__, Dead by Daylight, directos y herramientas para supervivientes.">
+  <title>Herrera92__ | La Guarida del Cochino</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/webp" href="assets/mascota-cochino.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Herrera92 inicio"><img class="brand-avatar" src="assets/mascota-cochino.webp" alt="Mascota de Herrera92__"><span class="brand-name">HERRERA<span>92__</span></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav id="mainNav"><a href="#codigos">CÓDIGOS DBD</a><a href="#colas">COLAS</a><a href="#setup">MI SETUP</a><a href="#comunidad">COMUNIDAD</a></nav>
+    <a class="live-pill" href="https://www.twitch.tv/herrera92_" target="_blank" rel="noreferrer"><i></i> VER TWITCH</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-backdrop"></div><div class="hero-content">
+        <p class="eyebrow"><span></span> BIENVENIDO A LA NIEBLA</p>
+        <h1>LA GUARIDA<br>DEL <em>COCHINO</em></h1>
+        <p class="hero-copy">Persecuciones, sustos y muchas horas de Dead by Daylight. Este es el punto de encuentro de la comunidad de <strong>Herrera92__</strong>.</p>
+        <div class="hero-actions"><a class="btn btn-red" href="https://www.twitch.tv/herrera92_" target="_blank" rel="noreferrer">▶ ENTRA AL DIRECTO</a><a class="btn btn-ghost" href="#codigos">EXPLORAR LA GUARIDA <span>↓</span></a></div>
+        <div class="hero-note"><span class="skull">✦</span> MAIN SURVIVOR · LOOPERO · DBD</div>
+      </div>
+      <div class="hero-mascot-wrap"><img class="hero-mascot" src="assets/logo-herrera92.webp" alt="Logo oficial de Herrera92__: cerdito con bate y chaqueta negra"></div>
+      <div class="hero-bottom"><span>EST. 2026</span><span>THE FOG IS CALLING</span><span>HERRERA92__</span></div>
+    </section>
+
+    <section class="intro section-wrap"><div><p class="eyebrow">EL CAMPAMENTO</p><h2>¿TE ATREVES A <em>ENTRAR?</em></h2></div><p>Todo lo que necesita la comunidad en un solo sitio: códigos para canjear, recursos de Dead by Daylight, mi equipo y acceso directo a los streams.</p></section>
+
+    <section class="features section-wrap" aria-label="Secciones principales">
+      <a class="feature-card feature-codes" href="#codigos"><span class="feature-number">01 / RECOMPENSAS</span><div class="feature-icon">✉</div><h3>CÓDIGOS<br><em>DBD</em></h3><p>Encuentra códigos y copia los que quieras canjear.</p><span class="card-link">VER CÓDIGOS ↗</span></a>
+      <a class="feature-card feature-queues" href="#colas"><span class="feature-number">02 / SERVIDORES</span><div class="feature-icon">⌁</div><h3>COLAS<br><em>DBD</em></h3><p>Consulta aquí el estado de las colas. La conexión con datos en directo llegará en otra fase.</p><span class="card-link">CONSULTAR ↗</span></a>
+      <a class="feature-card feature-setup" href="#setup"><span class="feature-number">03 / EQUIPAMIENTO</span><div class="feature-icon">▣</div><h3>MI<br><em>SETUP</em></h3><p>El equipo que utilizo para jugar y hacer directos.</p><span class="card-link">VER EQUIPO ↗</span></a>
+    </section>
+
+    <section class="content-section section-wrap" id="codigos">
+      <div class="section-heading"><div><p class="eyebrow">RECOMPENSAS DE LA NIEBLA</p><h2>CÓDIGOS <em>DBD</em></h2></div><span class="section-index">01 — 03</span></div>
+      <div class="notice"><span>!</span><p><strong>Zona preparada.</strong> Los códigos que ves son ejemplos de diseño, no códigos verificados. Añadiremos códigos reales cuando tengamos una fuente fiable y una forma de mantenerlos actualizados.</p></div>
+      <div class="code-grid" id="codeGrid">
+        <article class="code-card"><div><span class="code-status">EJEMPLO</span><span class="code-kind">TEMPORAL</span></div><h3>CODIGO-DE-EJEMPLO</h3><p>Recompensa pendiente de configurar</p><button class="copy-btn" data-copy="CODIGO-DE-EJEMPLO">COPIAR CÓDIGO <span>▣</span></button></article>
+        <article class="code-card"><div><span class="code-status">EJEMPLO</span><span class="code-kind">PERMANENTE</span></div><h3>OTRO-EJEMPLO</h3><p>Recompensa pendiente de configurar</p><button class="copy-btn" data-copy="OTRO-EJEMPLO">COPIAR CÓDIGO <span>▣</span></button></article>
+      </div>
+      <p class="small-note">Para canjear un código: abre Dead by Daylight → Tienda → Canjear código. Comprueba siempre la fecha de caducidad.</p>
+    </section>
+
+    <section class="content-section section-wrap queue-section" id="colas">
+      <div class="section-heading"><div><p class="eyebrow">¿QUIÉN VA A LA NIEBLA?</p><h2>ESTADO DE <em>COLAS</em></h2></div><span class="section-index">02 — 03</span></div>
+      <div class="queue-panel"><div class="queue-panel-head"><div><span class="status-dot"></span><strong>PANEL DE SERVIDORES</strong></div><span class="demo-tag">VISTA DEMO</span></div><p class="queue-explainer">Esta maqueta muestra cómo aparecerán los tiempos de espera. Todavía no consulta los servidores reales de Behaviour Interactive.</p><div class="queue-table"><div class="queue-row queue-labels"><span>REGIÓN</span><span>KILLER</span><span>SURVIVOR</span></div><div class="queue-row"><strong>🇩🇪 Frankfurt</strong><span class="queue-value">—</span><span class="queue-value">—</span></div><div class="queue-row"><strong>🇮🇪 Irlanda</strong><span class="queue-value">—</span><span class="queue-value">—</span></div><div class="queue-row"><strong>🇬🇧 Londres</strong><span class="queue-value">—</span><span class="queue-value">—</span></div></div><p class="small-note">Los guiones indican que aún no hay datos conectados. No representan tiempos reales.</p></div>
+    </section>
+
+    <section class="content-section section-wrap setup-section" id="setup">
+      <div class="section-heading"><div><p class="eyebrow">DESDE LA GUARIDA</p><h2>MI <em>SETUP</em></h2></div><span class="section-index">03 — 03</span></div>
+      <div class="setup-grid"><div class="setup-lead"><span class="setup-symbol">⌘</span><h3>EL EQUIPO<br>DEL LOOPERO</h3><p>Una sección para enseñar el PC, periféricos, cámara, audio y configuración de OBS.</p><span class="coming">DETALLES POR AÑADIR</span></div><div class="setup-list"><div><span>01</span><strong>PC GAMING</strong><small>Componentes y rendimiento</small></div><div><span>02</span><strong>STREAMING</strong><small>Cámara, micrófono y OBS</small></div><div><span>03</span><strong>PERIFÉRICOS</strong><small>Teclado, ratón y monitor</small></div></div></div>
+    </section>
+
+    <section class="community" id="comunidad"><div class="community-inner"><p class="eyebrow">LA NIEBLA SE JUEGA EN COMPAÑÍA</p><h2>EL JUICIO<br><em>EMPIEZA EN TWITCH.</em></h2><p>Ven a saludar, échate unas partidas y forma parte de la piara.</p><a class="btn btn-red" href="https://www.twitch.tv/herrera92_" target="_blank" rel="noreferrer">SEGUIR A HERRERA92__ ↗</a><div class="social-links"><a href="https://www.twitch.tv/herrera92_" target="_blank" rel="noreferrer">TWITCH</a><a href="#comunidad">TIKTOK</a><a href="#comunidad">YOUTUBE</a><a href="#comunidad">INSTAGRAM</a></div></div></section>
+  </main>
+  <footer><a class="brand" href="#inicio"><img class="brand-avatar" src="assets/mascota-cochino.webp" alt="Mascota de Herrera92__"><span class="brand-name">HERRERA<span>92__</span></span></a><p>HECHO DESDE LA NIEBLA · © <span id="year"></span> HERRERA92__</p><a href="#inicio">VOLVER ARRIBA ↑</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body></html>
