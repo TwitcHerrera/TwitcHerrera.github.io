@@ -51,7 +51,11 @@ a{color:inherit}
 .contact .when{margin-left:auto;margin-right:auto;text-align:center}
 .mail-line{margin:1.25rem 0 0;text-align:center;font-size:.95rem}
 .social.redes ul{max-width:50rem;margin:0 auto}
-.social.clips a{justify-content:flex-start;text-align:left;padding:.5rem 1rem}
+.clip-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:1.25rem;max-width:64rem;margin:0 auto 1.75rem}
+.clip{flex:1 1 20rem;max-width:28rem;background:var(--panel);border-top:4px solid var(--blue);border-radius:.5rem;overflow:hidden}
+.clip .frame{position:relative;aspect-ratio:16/9;background:#000}
+.clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.clip p{margin:0;padding:.85rem 1rem;font-weight:600;text-align:center;text-wrap:balance}
 .center h2{text-align:center;transform-origin:center}
 .center .when{margin-left:auto;margin-right:auto;text-align:center}
 .center .btn{margin:0 auto}
@@ -148,31 +152,44 @@ main .when,.game p{text-wrap:balance}
 
 <section class="social clips">
     <h2>Clips</h2>
+    <div class="clip-grid"></div>
+    <noscript><p class="when">Activa JavaScript para ver los clips aquí, o míralos todos en <a href="https://www.twitch.tv/herrera92__/clips">Twitch</a>.</p></noscript>
     <ul>
       <li class="fixed"><a href="https://www.twitch.tv/herrera92__/videos?filter=archives&amp;sort=time"><svg class="ic ic-clip" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Mi último directo</a></li>
-      <li class="dyn"><a href="https://www.twitch.tv/herrera92__/clip/NaiveApatheticCurryPJSugar-7r_3YZMB1LRDz6x0"><svg class="ic ic-clip" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Le congelé el palet al Espectro</a></li>
-      <li class="dyn"><a href="https://www.twitch.tv/herrera92__/clip/AssiduousAggressiveGaurANELE-NWlMZhTxV78ClDhK"><svg class="ic ic-clip" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Chase al Terrifier: le congelé el palet y abandonó</a></li>
-      <li class="dyn"><a href="https://www.twitch.tv/herrera92__/clip/TenuousSmoothBeaverThunBeast-BmzStKknddrOmhJY"><svg class="ic ic-clip" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Gran chase al Drácula y me deja ir</a></li>
       <li class="fixed"><a href="https://www.twitch.tv/herrera92__/clips"><svg class="ic ic-clip" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Todos mis clips</a></li>
     </ul>
-  <script>
-    /* Clips automáticos: lee clips.json (lo actualiza GitHub cada pocas horas).
-       Si falla, se quedan los clips que ya están escritos arriba. */
+    <script>
+    /* Clips incrustados: lee clips.json (lo actualiza GitHub cada pocas horas).
+       Si no se puede leer, se muestran los clips de respaldo de aquí abajo. */
     (function(){
-      fetch('clips.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){
-        if(!Array.isArray(list))return;
-        var ok=/^https:\/\/(www\.)?(twitch\.tv|clips\.twitch\.tv)\//;
-        var items=list.filter(function(c){return c&&typeof c.title==='string'&&typeof c.url==='string'&&ok.test(c.url);}).slice(0,3);
-        if(!items.length)return;
-        var ul=document.querySelector('.clips ul'),last=ul.lastElementChild,icon=ul.querySelector('svg');
-        ul.querySelectorAll('li.dyn').forEach(function(li){li.remove();});
-        items.forEach(function(c){
-          var li=document.createElement('li'),a=document.createElement('a');
-          li.className='dyn';a.href=c.url;
-          a.appendChild(icon.cloneNode(true));a.appendChild(document.createTextNode(c.title));
-          li.appendChild(a);ul.insertBefore(li,last);
+      var respaldo=[
+        {title:'Le congelé el palet al Espectro',url:'https://www.twitch.tv/herrera92__/clip/NaiveApatheticCurryPJSugar-7r_3YZMB1LRDz6x0'},
+        {title:'Chase al Terrifier: le congelé el palet y abandonó',url:'https://www.twitch.tv/herrera92__/clip/AssiduousAggressiveGaurANELE-NWlMZhTxV78ClDhK'},
+        {title:'Gran chase al Drácula y me deja ir',url:'https://www.twitch.tv/herrera92__/clip/TenuousSmoothBeaverThunBeast-BmzStKknddrOmhJY'}
+      ];
+      var grid=document.querySelector('.clip-grid');
+      var ok=/^https:\/\/(www\.)?(twitch\.tv|clips\.twitch\.tv)\//;
+      function slug(u){try{return new URL(u).pathname.split('/').filter(Boolean).pop()||'';}catch(e){return '';}}
+      function pintar(list){
+        var items=[];
+        list.forEach(function(c){
+          if(items.length<3&&c&&typeof c.title==='string'&&typeof c.url==='string'&&ok.test(c.url)&&/^[\w-]+$/.test(slug(c.url)))items.push(c);
         });
-      }).catch(function(){});
+        if(!items.length)return false;
+        grid.textContent='';
+        items.forEach(function(c){
+          var box=document.createElement('div'),frame=document.createElement('div'),f=document.createElement('iframe'),t=document.createElement('p');
+          box.className='clip';frame.className='frame';
+          f.src='https://clips.twitch.tv/embed?clip='+encodeURIComponent(slug(c.url))+'&parent='+encodeURIComponent(location.hostname)+'&autoplay=false';
+          f.title=c.title;f.loading='lazy';f.allowFullscreen=true;
+          t.textContent=c.title;
+          frame.appendChild(f);box.appendChild(frame);box.appendChild(t);grid.appendChild(box);
+        });
+        return true;
+      }
+      fetch('clips.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return null;}).then(function(list){
+        if(!(Array.isArray(list)&&pintar(list)))pintar(respaldo);
+      });
     })();
     </script>
   </section>
