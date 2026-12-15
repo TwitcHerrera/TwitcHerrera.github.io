@@ -2,9 +2,9 @@
 // Lo ejecuta GitHub automáticamente (ver .github/workflows/update-clips.yml).
 import { writeFileSync } from 'node:fs';
 
-const LOGIN = 'herrera92__';   // tu usuario de Twitch
-const COUNT = 3;               // cuántos clips mostrar
-const DAYS  = 365;              // busca clips de los últimos X días
+const LOGIN = 'herrera92__';       // tu usuario de Twitch
+const COUNT = 3;                   // cuántos clips mostrar
+const WINDOWS = [7, 30, 90, 365];  // busca en los últimos X días, ampliando hasta encontrar COUNT clips
 
 const id = process.env.TWITCH_CLIENT_ID;
 const secret = process.env.TWITCH_CLIENT_SECRET;
@@ -25,14 +25,34 @@ const headers = { 'Client-Id': id, Authorization: `Bearer ${access_token}` };
 
 const users = await json(`https://api.twitch.tv/helix/users?login=${LOGIN}`, { headers });
 if (!users.data?.length) throw new Error(`No encuentro el usuario ${LOGIN}`);
+const broadcaster = users.data[0].id;
 
-const since = new Date(Date.now() - DAYS * 864e5).toISOString();
-const res = await json(
-  `https://api.twitch.tv/helix/clips?broadcaster_id=${users.data[0].id}&first=100&started_at=${since}`,
-  { headers }
-);
+// Todos los clips entre hace "days" días y ahora (con ended_at, que si no Twitch solo mira 1 semana),
+// pasando por todas las páginas de resultados.
+async function clipsDesde(days) {
+  const now = Date.now();
+  const started = new Date(now - days * 864e5).toISOString();
+  const ended = new Date(now).toISOString();
+  const todos = [];
+  let cursor = '';
+  for (let pagina = 0; pagina < 20; pagina++) {
+    const url = `https://api.twitch.tv/helix/clips?broadcaster_id=${broadcaster}&first=100`
+      + `&started_at=${started}&ended_at=${ended}` + (cursor ? `&after=${cursor}` : '');
+    const res = await json(url, { headers });
+    todos.push(...(res.data ?? []));
+    cursor = res.pagination?.cursor;
+    if (!cursor) break;
+  }
+  return todos;
+}
 
-const clips = (res.data ?? [])
+let clips = [];
+for (const dias of WINDOWS) {
+  clips = await clipsDesde(dias);
+  if (clips.length >= COUNT) break;
+}
+
+clips = clips
   .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
   .slice(0, COUNT)
   .map(c => ({ title: c.title, url: c.url }));
