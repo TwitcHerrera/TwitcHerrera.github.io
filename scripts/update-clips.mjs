@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 
 const LOGIN = 'herrera92__';   // tu usuario de Twitch
 const COUNT = 3;               // cuántos clips mostrar
-const DAYS  = 90;              // busca clips de los últimos X días
+const DAYS  = 365;              // busca clips de los últimos X días
 
 const id = process.env.TWITCH_CLIENT_ID;
 const secret = process.env.TWITCH_CLIENT_SECRET;
