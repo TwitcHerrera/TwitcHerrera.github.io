@@ -106,15 +106,6 @@ main .slot-note{margin-top:1.5rem}
 .cerdito{display:block;width:min(180px,50vw);height:auto;margin:0 auto .5rem}
 .apoyo .when{margin-bottom:1.25rem}
 main .when,.game p{text-wrap:balance}
-/* Ventana de la ruleta */
-.ruleta-modal{position:fixed;inset:0;z-index:100;flex-direction:column;background:rgba(6,10,24,.94);padding:max(.75rem,env(safe-area-inset-top,0px)) .75rem max(.75rem,env(safe-area-inset-bottom,0px))}
-.ruleta-modal:not([hidden]){display:flex}
-.ruleta-bar{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.25rem 0 .75rem}
-.ruleta-bar strong{font-family:var(--display);font-weight:400;font-size:1.6rem;text-transform:uppercase;transform:skewX(-8deg)}
-.ruleta-close{font:600 1rem/1 var(--body);color:#fff;background:var(--blue);border:2px solid var(--blue);border-radius:.4rem;padding:.7rem 1.1rem;cursor:pointer;box-shadow:0 0 18px rgba(30,139,255,.5)}
-.ruleta-close:hover{background:var(--cyan);border-color:var(--cyan);color:#06122b}
-.ruleta-frame{flex:1;min-height:0;width:100%;border:2px solid var(--blue);border-radius:.5rem;background:#0c0d12}
-body.ruleta-lock{overflow:hidden}
 </style>
 </head>
 <body>
@@ -284,35 +275,22 @@ body.ruleta-lock{overflow:hidden}
 </main>
 <footer>© 2026 Herrera92__<p class="aff-foot">Esta web contiene un enlace de afiliado (ExitLag): puedo recibir una comisión si contratas el servicio, sin coste extra para ti.</p></footer>
 
-<div class="ruleta-modal" id="ruleta-modal" role="dialog" aria-modal="true" aria-labelledby="ruleta-titulo" hidden>
-  <div class="ruleta-bar"><strong id="ruleta-titulo">Ruleta de retos</strong><button type="button" class="ruleta-close" id="ruleta-cerrar">✕ Cerrar</button></div>
-  <iframe class="ruleta-frame" id="ruleta-frame" title="Ruleta de retos de Dead by Daylight" allow="autoplay"></iframe>
-</div>
 <script>
-/* Abre la ruleta en una ventana encima de la web. Sin JavaScript, los botones abren la ruleta en su propia página. */
+/* Abre cada ruleta en una ventana aparte (popup), para capturarla en OBS.
+   Si el navegador bloquea el popup, el enlace se abre en una pestaña nueva. */
 (function(){
-  var modal=document.getElementById('ruleta-modal'),frame=document.getElementById('ruleta-frame'),
-      titulo=document.getElementById('ruleta-titulo'),cerrar=document.getElementById('ruleta-cerrar'),last=null;
-  function abrir(a){
-    last=a;
-    titulo.textContent=a.getAttribute('data-titulo')||'Ruleta de retos';
-    frame.src=a.getAttribute('href');
-    modal.hidden=false;document.body.classList.add('ruleta-lock');
-    cerrar.focus();
-  }
-  function cerrarModal(){
-    modal.hidden=true;frame.src='about:blank';document.body.classList.remove('ruleta-lock');
-    if(last)last.focus();
-  }
+  var W=1920,H=1080;
   document.querySelectorAll('a[data-ruleta]').forEach(function(a){
+    a.setAttribute('target','_blank');
     a.addEventListener('click',function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
-      e.preventDefault();abrir(a);
+      var left=Math.max(0,Math.round((screen.availWidth-W)/2)),
+          top=Math.max(0,Math.round((screen.availHeight-H)/2)),
+          nombre='ruleta_'+(a.getAttribute('href')||'').replace(/\W+/g,'_'),
+          w=window.open(a.href,nombre,'popup=yes,width='+W+',height='+H+',left='+left+',top='+top+',resizable=yes,scrollbars=no');
+      if(w){e.preventDefault();w.focus();}
     });
   });
-  cerrar.addEventListener('click',cerrarModal);
-  modal.addEventListener('click',function(e){if(e.target===modal)cerrarModal();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)cerrarModal();});
 })();
 </script>
 </body>
