@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Widget de Spotify para OBS</title>
+<style>body{background:#14080a;color:#f3eee8;font-family:"Segoe UI",sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.5}input{width:100%;padding:8px;box-sizing:border-box}button{padding:10px 16px;margin:10px 0}a{color:#ff6b76}code{background:#3a161b;padding:2px 5px}button{background:#b3121f;color:#fff;border:0;cursor:pointer}</style></head><body>
+<h1>Widget de Spotify para OBS</h1>
+<p>Muestra en tu directo la canción que suena. Necesitas <b>Spotify Premium</b>.</p>
+<h2>Antes de empezar: crea tu app</h2>
+<ol><li>Entra en <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> y pulsa <b>Create app</b>.</li>
+<li>Pon un nombre y una descripción.</li>
+<li>En <b>Redirect URI</b> escribe <code>http://127.0.0.1:8888/callback</code> y pulsa <b>Add</b>.</li>
+<li>Marca <b>Web API</b>, acepta los términos, guarda y copia el <b>Client ID</b>.</li></ol>
+<h2>Genera tu widget</h2>
+<p>1. Pega el Client ID de tu app:</p><input id="id">
+<button id="b1">Abrir permiso de Spotify</button>
+<p>2. Acepta. La página que se abre dará error de conexión: es normal. Copia la dirección completa de la barra y pégala aquí:</p>
+<input id="url"><button id="b2">Descargar mi widget</button><p id="m"></p>
+<h2>Ponlo en OBS</h2><p>Añade una fuente <b>Navegador</b>, marca <b>Archivo local</b>, elige <code>widget-spotify.html</code> y pon 450 de ancho y 140 de alto.</p>
+<p><b>No compartas ese archivo</b>: lleva tu permiso de Spotify. Caduca cada 180 días; vuelve aquí para generar otro.</p>
+<script>
+const REDIR = "http://127.0.0.1:8888/callback";
+const b64 = a => btoa(String.fromCharCode(...a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=/g,"");
+const verif = b64(crypto.getRandomValues(new Uint8Array(48)));
+const $ = i => document.getElementById(i);
+$("b1").onclick = async () => {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verif));
+  window.open("https://accounts.spotify.com/authorize?" + new URLSearchParams({ response_type: "code",
+    client_id: $("id").value.trim(), scope: "user-read-currently-playing", redirect_uri: REDIR,
+    code_challenge_method: "S256", code_challenge: b64(new Uint8Array(h)) }));
+};
+$("b2").onclick = async () => {
+  try {
+    const id = $("id").value.trim();
+    const code = new URL($("url").value.trim()).searchParams.get("code");
+    const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST",
+      body: new URLSearchParams({ grant_type: "authorization_code", client_id: id, code, redirect_uri: REDIR, code_verifier: verif }) });
+    const d = await r.json();
+    if (!d.refresh_token) throw new Error(d.error_description || d.error);
+    const plantilla = new TextDecoder().decode(Uint8Array.from(atob("PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij4KPHRpdGxlPlNvbmFuZG8gYWhvcmE8L3RpdGxlPgo8c3R5bGU+Cmh0bWwsYm9keXttYXJnaW46MDtiYWNrZ3JvdW5kOnRyYW5zcGFyZW50O292ZXJmbG93OmhpZGRlbjtmb250LWZhbWlseToiU2Vnb2UgVUkiLHNhbnMtc2VyaWZ9CiN3e2Rpc3BsYXk6ZmxleDthbGlnbi1pdGVtczpjZW50ZXI7Z2FwOjE0cHg7d2lkdGg6NDIwcHg7cGFkZGluZzoxMHB4O2JveC1zaXppbmc6Ym9yZGVyLWJveDttYXJnaW46MTBweDsKYmFja2dyb3VuZDpyZ2JhKDIwLDgsMTAsLjg4KTtib3JkZXItbGVmdDo1cHggc29saWQgI2IzMTIxZjtjb2xvcjojZjNlZWU4O3RyYW5zaXRpb246b3BhY2l0eSAuNHMsdHJhbnNmb3JtIC40c30KI3cub2Zme29wYWNpdHk6MDt0cmFuc2Zvcm06dHJhbnNsYXRlWCgtMzBweCl9CmltZ3t3aWR0aDo3NnB4O2hlaWdodDo3NnB4O29iamVjdC1maXQ6Y292ZXI7YmFja2dyb3VuZDojM2ExNjFiO2ZsZXg6bm9uZX0KZGl2LnR7bWluLXdpZHRoOjB9CmRpdi50IGRpdnt3aGl0ZS1zcGFjZTpub3dyYXA7b3ZlcmZsb3c6aGlkZGVuO3RleHQtb3ZlcmZsb3c6ZWxsaXBzaXN9CiNze2ZvbnQtc2l6ZToyMXB4O2ZvbnQtd2VpZ2h0OjcwMH0KI2F7Zm9udC1zaXplOjE2cHg7Y29sb3I6I2Q2YjliNH0KPC9zdHlsZT4KPC9oZWFkPgo8Ym9keT4KPGRpdiBpZD0idyIgY2xhc3M9Im9mZiI+PGltZyBpZD0iYyIgYWx0PSIiPjxkaXYgY2xhc3M9InQiPjxkaXYgaWQ9InMiPjwvZGl2PjxkaXYgaWQ9ImEiPjwvZGl2PjwvZGl2PjwvZGl2Pgo8c2NyaXB0Pgpjb25zdCBJRCA9ICJfX0lEX18iLCBJTklDSUFMID0gIl9fVE9LRU5fXyI7CmNvbnN0ICQgPSBpID0+IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGkpOwpjb25zdCBDTEFWRSA9ICJzcF8iICsgSU5JQ0lBTC5zbGljZSgtMTYpOwpsZXQgYWNjZXNvID0gIiIsIGNhZHVjYSA9IDA7Cgphc3luYyBmdW5jdGlvbiByZW5vdmFyKCkgewogIGNvbnN0IHIgPSBhd2FpdCBmZXRjaCgiaHR0cHM6Ly9hY2NvdW50cy5zcG90aWZ5LmNvbS9hcGkvdG9rZW4iLCB7IG1ldGhvZDogIlBPU1QiLAogICAgYm9keTogbmV3IFVSTFNlYXJjaFBhcmFtcyh7IGdyYW50X3R5cGU6ICJyZWZyZXNoX3Rva2VuIiwgY2xpZW50X2lkOiBJRCwKICAgICAgcmVmcmVzaF90b2tlbjogbG9jYWxTdG9yYWdlLmdldEl0ZW0oQ0xBVkUpIHx8IElOSUNJQUwgfSkgfSk7CiAgY29uc3QgZCA9IGF3YWl0IHIuanNvbigpOwogIGlmICghZC5hY2Nlc3NfdG9rZW4pIHRocm93IG5ldyBFcnJvcigicGVybWlzbyIpOwogIGFjY2VzbyA9IGQuYWNjZXNzX3Rva2VuOwogIGNhZHVjYSA9IERhdGUubm93KCkgKyAoZC5leHBpcmVzX2luIC0gNjApICogMTAwMDsKICBpZiAoZC5yZWZyZXNoX3Rva2VuKSBsb2NhbFN0b3JhZ2Uuc2V0SXRlbShDTEFWRSwgZC5yZWZyZXNoX3Rva2VuKTsKfQoKYXN5bmMgZnVuY3Rpb24gbGVlcigpIHsKICBsZXQgZXNwZXJhID0gNDAwMDsKICB0cnkgewogICAgaWYgKERhdGUubm93KCkgPiBjYWR1Y2EpIGF3YWl0IHJlbm92YXIoKTsKICAgIGNvbnN0IHIgPSBhd2FpdCBmZXRjaCgiaHR0cHM6Ly9hcGkuc3BvdGlmeS5jb20vdjEvbWUvcGxheWVyL2N1cnJlbnRseS1wbGF5aW5nIiwKICAgICAgeyBoZWFkZXJzOiB7IEF1dGhvcml6YXRpb246ICJCZWFyZXIgIiArIGFjY2VzbyB9IH0pOwogICAgaWYgKHIuc3RhdHVzID09PSA0MjkpIGVzcGVyYSA9IChOdW1iZXIoci5oZWFkZXJzLmdldCgiUmV0cnktQWZ0ZXIiKSkgfHwgMzApICogMTAwMDsKICAgIGVsc2UgaWYgKHIuc3RhdHVzID09PSA0MDEpIGNhZHVjYSA9IDA7CiAgICBlbHNlIGlmIChyLnN0YXR1cyA9PT0gMjA0KSAkKCJ3IikuY2xhc3NMaXN0LmFkZCgib2ZmIik7CiAgICBlbHNlIGlmIChyLm9rKSB7CiAgICAgIGNvbnN0IGQgPSBhd2FpdCByLmpzb24oKTsKICAgICAgY29uc3QgdCA9IGQuaXNfcGxheWluZyAmJiBkLml0ZW07CiAgICAgICQoInciKS5jbGFzc0xpc3QudG9nZ2xlKCJvZmYiLCAhdCk7CiAgICAgIGlmICh0KSB7CiAgICAgICAgJCgicyIpLnRleHRDb250ZW50ID0gdC5uYW1lOwogICAgICAgICQoImEiKS50ZXh0Q29udGVudCA9ICh0LmFydGlzdHMgfHwgW10pLm1hcChhID0+IGEubmFtZSkuam9pbigiLCAiKTsKICAgICAgICBjb25zdCBpbWcgPSB0LmFsYnVtICYmIHQuYWxidW0uaW1hZ2VzWzBdOwogICAgICAgIGlmIChpbWcpICQoImMiKS5zcmMgPSBpbWcudXJsOwogICAgICB9CiAgICB9IGVsc2UgYXZpc28oIlNwb3RpZnkgcmVzcG9uZGUgIiArIHIuc3RhdHVzKTsKICB9IGNhdGNoIChlKSB7CiAgICBpZiAoZS5tZXNzYWdlID09PSAicGVybWlzbyIpIHsgYXZpc28oIlZ1ZWx2ZSBhIGNvbmVjdGFyIFNwb3RpZnkiKTsgZXNwZXJhID0gNjAwMDA7IH0KICB9CiAgc2V0VGltZW91dChsZWVyLCBlc3BlcmEpOwp9CmZ1bmN0aW9uIGF2aXNvKHgpIHsgJCgicyIpLnRleHRDb250ZW50ID0gIldpZGdldCBzaW4gY29uZWN0YXIiOyAkKCJhIikudGV4dENvbnRlbnQgPSB4OyAkKCJ3IikuY2xhc3NMaXN0LnJlbW92ZSgib2ZmIik7IH0KbGVlcigpOwo8L3NjcmlwdD4KPCEtLWJhcnJhLS0+PHN0eWxlPmRpdi50e2ZsZXg6MX0jYntoZWlnaHQ6NnB4O2JhY2tncm91bmQ6IzRhMjQyYTttYXJnaW4tdG9wOjZweH0jZntoZWlnaHQ6MTAwJTt3aWR0aDowO2JhY2tncm91bmQ6I2UwMzAzZn0KI2h7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO2ZvbnQtc2l6ZToxMnB4O2NvbG9yOiNkNmI5YjR9PC9zdHlsZT4KPHNjcmlwdD4KKCgpID0+IHsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCIudCIpLmluc2VydEFkamFjZW50SFRNTCgiYmVmb3JlZW5kIiwKICAgICc8ZGl2IGlkPSJiIj48ZGl2IGlkPSJmIj48L2Rpdj48L2Rpdj48ZGl2IGlkPSJoIj48c3BhbiBpZD0icCI+MDowMDwvc3Bhbj48c3BhbiBpZD0iZCI+MDowMDwvc3Bhbj48L2Rpdj4nKTsKICBsZXQgcG9zID0gMCwgZHVyID0gMCwgZGVzZGUgPSAwLCBzdWVuYSA9IGZhbHNlOwogIGNvbnN0IG9yaWdpbmFsID0gd2luZG93LmZldGNoOwogIHdpbmRvdy5mZXRjaCA9IGFzeW5jICguLi5hcmdzKSA9PiB7CiAgICBjb25zdCByID0gYXdhaXQgb3JpZ2luYWwoLi4uYXJncyk7CiAgICBpZiAoU3RyaW5nKGFyZ3NbMF0pLmluY2x1ZGVzKCJjdXJyZW50bHktcGxheWluZyIpICYmIHIuc3RhdHVzID09PSAyMDApCiAgICAgIHIuY2xvbmUoKS5qc29uKCkudGhlbihkID0+IHsKICAgICAgICBwb3MgPSBkLnByb2dyZXNzX21zIHx8IDA7IGR1ciA9IGQuaXRlbSA/IGQuaXRlbS5kdXJhdGlvbl9tcyA6IDA7CiAgICAgICAgc3VlbmEgPSBkLmlzX3BsYXlpbmc7IGRlc2RlID0gRGF0ZS5ub3coKTsKICAgICAgfSk7CiAgICByZXR1cm4gcjsKICB9OwogIGNvbnN0IG1pbiA9IG1zID0+IE1hdGguZmxvb3IobXMgLyA2MDAwMCkgKyAiOiIgKyBTdHJpbmcoTWF0aC5mbG9vcihtcyAvIDEwMDApICUgNjApLnBhZFN0YXJ0KDIsICIwIik7CiAgc2V0SW50ZXJ2YWwoKCkgPT4gewogICAgY29uc3QgYWhvcmEgPSBNYXRoLm1pbihkdXIsIHBvcyArIChzdWVuYSA/IERhdGUubm93KCkgLSBkZXNkZSA6IDApKTsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJmIikuc3R5bGUud2lkdGggPSAoZHVyID8gYWhvcmEgLyBkdXIgKiAxMDAgOiAwKSArICIlIjsKICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJwIikudGV4dENvbnRlbnQgPSBtaW4oYWhvcmEpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoImQiKS50ZXh0Q29udGVudCA9IG1pbihkdXIpOwogIH0sIDI1MCk7Cn0pKCk7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K"), c => c.charCodeAt(0)));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([plantilla.replace("__ID__", id).replace("__TOKEN__", d.refresh_token)], {type:"text/html"}));
+    a.download = "widget-spotify.html"; a.click();
+    $("m").textContent = "Listo: se ha descargado widget-spotify.html";
+  } catch (e) { $("m").textContent = "No ha funcionado (" + e.message + "). Repite desde el paso 1 sin recargar después de abrir el permiso."; }
+};
+</script></body></html>
