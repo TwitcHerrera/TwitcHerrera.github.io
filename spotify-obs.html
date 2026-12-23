@@ -159,7 +159,7 @@ html.w body{overflow:hidden}
     <div class="box" style="margin-top:1.5rem">
       <ol>
         <li>En OBS añade una fuente <strong>Navegador</strong>.</li>
-        <li>Pega el enlace en <strong>URL</strong>. Ancho <code>1920</code>, alto <code>1080</code>.</li>
+        <li>Pega el enlace en <strong>URL</strong>. Pon las medidas que salen bajo la vista previa.</li>
         <li>Pon música en Spotify y aparecerá sola. Si no suena nada, el widget se oculta.</li>
       </ol>
     </div>
@@ -222,7 +222,7 @@ html.w body{overflow:hidden}
     function query(){return new URLSearchParams(cfg).toString();}
     function update(){
       paint(demo,cfg);
-      $('#size').textContent='En OBS pon la fuente a 1920 x 1080 y cambia el tamaño arrastrando las esquinas.';
+      $('#size').textContent='Medidas para este diseño en OBS: anchura '+(demo.offsetWidth+50)+', altura '+(demo.offsetHeight+50)+'.';
       try{localStorage.setItem('sp_st',query());}catch(e){}
       var el=$('#url');
       if(el.value){el.value=el.value.split('&c1=')[0]+'&'+query();$('#test').href=el.value;}
