@@ -59,6 +59,33 @@ html.w body{background:transparent}
 .artist{color:var(--mute);font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:6px;margin-top:.6rem;border-radius:99px;background:#0a1030;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.card{width:var(--cw,440px);max-width:none;border-radius:var(--rad,.6rem);border-color:var(--c1,#1e8bff);color:var(--tx,#f4f7ff);
+  background:color-mix(in srgb,var(--cbg,#12192b) var(--op,92%),transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c1,#1e8bff) 50%,transparent)}
+.card .tag{color:var(--c2,#43d3ff)}
+.card .artist{color:var(--tx,#f4f7ff);opacity:.72}
+.card .title{font-family:var(--tf,var(--display))}
+.card .bar{background:rgba(0,0,0,.45)}
+.card .bar i{background:linear-gradient(90deg,var(--c1,#1e8bff),var(--c2,#43d3ff))}
+.card.vert{flex-direction:column;text-align:center}
+.card.vert .art{width:100%;height:auto;aspect-ratio:1}
+.card.vert .info{width:100%;flex:none}
+.card.mini .art{width:52px;height:52px}
+.card.mini .tag,.card.mini .artist{display:none}
+.card.disc .art{border-radius:50%;animation:spin 8s linear infinite}
+.card.sq .art{border-radius:0}
+.card.noart .art,.card.nobar .bar,.card.notag .tag{display:none}
+.card.noglow{box-shadow:none}
+.card.nobd{border-color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+#w .card{margin:20px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;text-align:left}
+.opts label{margin:0}
+.opts select,.opts input[type=color],.opts input[type=range]{display:block;width:100%;height:2.5rem;margin-top:.3rem;accent-color:var(--blue)}
+.opts select{background:#0a1030;color:var(--white);border:2px solid var(--blue);border-radius:.4rem;font:500 1rem var(--body)}
+.opts .chk{display:flex;gap:.5rem;align-items:center}
+.stage{display:flex;justify-content:center;overflow:auto;padding:24px;margin-bottom:1rem;border-radius:.5rem;text-align:left;
+  background:repeating-conic-gradient(#242733 0 25%,#1a1c26 0 50%) 0 0/24px 24px}
+.stage .card{flex-shrink:0;margin:0}
 .wmsg{font:600 .9rem var(--body);color:#ff8fa6;padding:.5rem}
 </style>
 </head>
@@ -69,6 +96,31 @@ html.w body{background:transparent}
   <img class="cerdito" src="bailongo.webp" width="180" height="270" alt="Cerdito bailando">
   <h1>Widget de Spotify para OBS</h1>
   <p class="lead">Muestra en tu directo la canción que suena. Necesitas Spotify Premium.</p>
+
+<h2>Personaliza tu widget</h2>
+<div class="stage" id="stage"></div>
+<p class="warn" id="size"></p>
+<div class="box opts">
+<label>Color principal<input type="color" data-k="c1"></label>
+<label>Color secundario<input type="color" data-k="c2"></label>
+<label>Fondo<input type="color" data-k="bg"></label>
+<label>Texto<input type="color" data-k="tx"></label>
+<label>Opacidad del fondo<input type="range" min="0" max="100" data-k="op"></label>
+<label>Anchura<input type="range" min="240" max="700" step="10" data-k="cw"></label>
+<label>Diseño<select data-k="lay"><option value="h">Horizontal</option><option value="vert">Vertical</option><option value="mini">Compacto</option></select></label>
+<label>Forma<select data-k="rad"><option value="10">Redondeada</option><option value="0">Recta</option><option value="60">Píldora</option></select></label>
+<label>Carátula<select data-k="art"><option value="rnd">Redondeada</option><option value="sq">Cuadrada</option><option value="disc">Disco que gira</option><option value="noart">Sin carátula</option></select></label>
+<label>Letra del título<select data-k="tf"><option value="a">Anton</option><option value="b">Barlow</option><option value="s">Del sistema</option></select></label>
+<label class="chk"><input type="checkbox" data-k="bar">Barra de progreso</label>
+<label class="chk"><input type="checkbox" data-k="tag">Texto “Sonando ahora”</label>
+<label class="chk"><input type="checkbox" data-k="glow">Brillo</label>
+<label class="chk"><input type="checkbox" data-k="bd">Borde</label>
+</div>
+<button type="button" class="btn" id="reset">Restablecer diseño</button>
+<label for="old">¿Ya tienes un enlace? Pégalo para aplicarle este diseño sin repetir el permiso:</label>
+<input type="text" id="old" autocomplete="off" spellcheck="false">
+<button type="button" class="btn" id="apply">Actualizar mi enlace</button>
+<p class="msg" id="msg2" role="status"></p>
 
   <h2>Antes de empezar: crea tu app</h2>
   <div class="box">
@@ -100,7 +152,7 @@ html.w body{background:transparent}
     <div class="box" style="margin-top:1.5rem">
       <ol>
         <li>En OBS añade una fuente <strong>Navegador</strong>.</li>
-        <li>Pega el enlace en <strong>URL</strong>. Ancho <code>460</code>, alto <code>130</code>.</li>
+        <li>Pega el enlace en <strong>URL</strong>. Usa el ancho y alto indicados bajo la vista previa.</li>
         <li>Pon música en Spotify y aparecerá sola. Si no suena nada, el widget se oculta.</li>
       </ol>
     </div>
@@ -129,12 +181,62 @@ html.w body{background:transparent}
   var $=function(s){return document.querySelector(s);};
 
   function hashParams(){return new URLSearchParams(location.hash.slice(1));}
-  var hp=hashParams();
-  if(hp.get('c')&&hp.get('r'))widget(hp.get('c'),hp.get('r'));
-  else generator();
+
+  /* ================= DISEÑO ================= */
+  var DEF={c1:'#1e8bff',c2:'#43d3ff',bg:'#12192b',tx:'#f4f7ff',op:'92',cw:'440',lay:'h',rad:'10',art:'rnd',tf:'a',bar:'1',tag:'1',glow:'1',bd:'1'};
+  var FONTS={a:'"Anton",Impact,sans-serif',b:'"Barlow",sans-serif',s:'system-ui,sans-serif'};
+  function readStyle(str){
+    var c=Object.assign({},DEF),p=new URLSearchParams(str||'');
+    for(var k in DEF)if(p.has(k))c[k]=p.get(k);
+    return c;
+  }
+  function paint(el,c){
+    [['--c1',c.c1],['--c2',c.c2],['--cbg',c.bg],['--tx',c.tx],['--op',c.op+'%'],['--cw',c.cw+'px'],['--rad',c.rad+'px'],['--tf',FONTS[c.tf]]]
+      .forEach(function(v){el.style.setProperty(v[0],v[1]);});
+    var on=el.classList.contains('on');
+    el.className='card '+c.lay+' '+c.art+(on?' on':'')+(c.bar==='1'?'':' nobar')+(c.tag==='1'?'':' notag')+(c.glow==='1'?'':' noglow')+(c.bd==='1'?'':' nobd');
+  }
+
+  function customizer(){
+    var saved='';try{saved=localStorage.getItem('sp_st')||'';}catch(e){}
+    var cfg=readStyle(saved),demo=$('#card').cloneNode(true),ctr=document.querySelectorAll('[data-k]');
+    demo.removeAttribute('id');demo.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});
+    demo.classList.add('on');
+    demo.querySelector('.title').textContent='Nombre de la canción';
+    demo.querySelector('.artist').textContent='Artista';
+    demo.querySelector('.bar i').style.width='45%';
+    demo.querySelector('.art').style.background='linear-gradient(135deg,#ff5f8f,#ffd166 50%,#06d6a0)';
+    $('#stage').appendChild(demo);
+    function query(){return new URLSearchParams(cfg).toString();}
+    function update(){
+      paint(demo,cfg);
+      $('#size').textContent='Tamaño para OBS: ancho '+(demo.offsetWidth+40)+', alto '+(demo.offsetHeight+40)+'.';
+      try{localStorage.setItem('sp_st',query());}catch(e){}
+      var el=$('#url');
+      if(el.value){el.value=el.value.split('&c1=')[0]+'&'+query();$('#test').href=el.value;}
+    }
+    function fill(){ctr.forEach(function(i){var v=cfg[i.dataset.k];if(i.type==='checkbox')i.checked=v==='1';else i.value=v;});}
+    ctr.forEach(function(i){i.addEventListener('input',function(){
+      cfg[i.dataset.k]=i.type==='checkbox'?(i.checked?'1':'0'):i.value;update();});});
+    $('#reset').addEventListener('click',function(){cfg=Object.assign({},DEF);fill();update();});
+    $('#apply').addEventListener('click',function(){
+      var m=$('#msg2'),u=null;
+      try{u=new URL($('#old').value.trim());}catch(e){}
+      var p=u&&new URLSearchParams(u.hash.slice(1));
+      if(!p||!p.get('c')||!p.get('r')){m.className='msg err';m.textContent='Pega el enlace completo del widget, con todo lo que va detrás de #.';return;}
+      var link=location.origin+location.pathname+'#'+new URLSearchParams({c:p.get('c'),r:p.get('r')})+'&'+query();
+      $('#url').value=link;$('#test').href=link;$('#result').style.display='block';
+      m.className='msg ok';m.textContent='Enlace actualizado. Cópialo abajo y pégalo en OBS.';
+      $('#result').scrollIntoView({behavior:'smooth'});
+    });
+    fill();update();
+    if(document.fonts)document.fonts.ready.then(update);
+    return query;
+  }
 
   /* ================= GENERADOR ================= */
   function generator(){
+    var styleQuery=customizer();
     var verifier=null,state=null,clientId=null;
     try{verifier=localStorage.getItem('sp_v');state=localStorage.getItem('sp_s');clientId=localStorage.getItem('sp_c');}catch(e){}
     if(clientId)$('#cid').value=clientId;
@@ -170,7 +272,7 @@ html.w body{background:transparent}
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
       .then(function(x){
         if(!x.ok||!x.j.refresh_token){say('Spotify rechazó el código ('+(x.j.error_description||x.j.error||'error')+'). Los códigos caducan rápido: repite desde el paso 1.','err');return;}
-        var link=location.origin+location.pathname+'#c='+encodeURIComponent(clientId)+'&r='+encodeURIComponent(x.j.refresh_token);
+        var link=location.origin+location.pathname+'#c='+encodeURIComponent(clientId)+'&r='+encodeURIComponent(x.j.refresh_token)+'&'+styleQuery();
         $('#url').value=link;$('#test').href=link;$('#result').style.display='block';
         try{localStorage.removeItem('sp_v');localStorage.removeItem('sp_s');}catch(e){}
         say('¡Listo! Copia tu enlace aquí abajo.','ok');
@@ -188,14 +290,23 @@ html.w body{background:transparent}
   /* ================= WIDGET ================= */
   function widget(clientId,refresh){
     var access=null,expires=0,prog={ms:0,dur:1,at:0,on:false},lastId=null,wait=4000,card=$('#card');
+    paint(card,readStyle(location.hash.slice(1)));
+    var original=refresh,KEY='sp_rt_'+original.slice(-24);
+    try{refresh=localStorage.getItem(KEY)||refresh;}catch(e){}
     function err(t){$('#wm').textContent=t||'';}
 
     function token(){
       if(access&&Date.now()<expires-30000)return Promise.resolve(access);
       return fetch(TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:new URLSearchParams({grant_type:'refresh_token',refresh_token:refresh,client_id:clientId})})
-      .then(function(r){if(!r.ok)throw new Error('auth');return r.json();})
-      .then(function(j){access=j.access_token;expires=Date.now()+j.expires_in*1000;if(j.refresh_token)refresh=j.refresh_token;err('');return access;});
+      .then(function(r){
+        if(r.status===400){
+          if(refresh!==original){refresh=original;try{localStorage.removeItem(KEY);}catch(e){}}
+          throw new Error('auth');
+        }
+        if(!r.ok)throw new Error('net');
+        return r.json();})
+      .then(function(j){access=j.access_token;expires=Date.now()+j.expires_in*1000;if(j.refresh_token){refresh=j.refresh_token;try{localStorage.setItem(KEY,refresh);}catch(e){}}err('');return access;});
     }
 
     function show(d){
@@ -236,6 +347,10 @@ html.w body{background:transparent}
     },250);
     tick();
   }
+
+  var hp=hashParams();
+  if(hp.get('c')&&hp.get('r'))widget(hp.get('c'),hp.get('r'));
+  else generator();
 })();
 </script>
 </body>
