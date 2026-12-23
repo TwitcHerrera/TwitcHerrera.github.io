@@ -81,7 +81,9 @@ html.w body{background:transparent}
 .card.noglow{box-shadow:none}
 .card.nobd{border-color:transparent}
 @keyframes spin{to{transform:rotate(360deg)}}
-#w .card{margin:20px}
+#w .card{margin:0}
+html.w body{overflow:hidden}
+#fit{position:fixed;left:50%;top:50%;width:max-content}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;text-align:left}
 .opts label{margin:0}
 .opts select,.opts input[type=color],.opts input[type=range]{display:block;width:100%;height:2.5rem;margin-top:.3rem;accent-color:var(--blue)}
@@ -157,7 +159,7 @@ html.w body{background:transparent}
     <div class="box" style="margin-top:1.5rem">
       <ol>
         <li>En OBS añade una fuente <strong>Navegador</strong>.</li>
-        <li>Pega el enlace en <strong>URL</strong>. Usa el ancho y alto indicados bajo la vista previa.</li>
+        <li>Pega el enlace en <strong>URL</strong>. Ancho <code>1920</code>, alto <code>1080</code>.</li>
         <li>Pon música en Spotify y aparecerá sola. Si no suena nada, el widget se oculta.</li>
       </ol>
     </div>
@@ -166,6 +168,7 @@ html.w body{background:transparent}
 </main>
 
 <div id="w" aria-live="polite">
+  <div id="fit">
   <div class="card" id="card">
     <div class="art" id="art"></div>
     <div class="info">
@@ -177,6 +180,7 @@ html.w body{background:transparent}
     </div>
   </div>
   <div class="wmsg" id="wm"></div>
+  </div>
 </div>
 
 <script>
@@ -218,7 +222,7 @@ html.w body{background:transparent}
     function query(){return new URLSearchParams(cfg).toString();}
     function update(){
       paint(demo,cfg);
-      $('#size').textContent='Tamaño para OBS: ancho '+(demo.offsetWidth+40)+', alto '+(demo.offsetHeight+40)+'.';
+      $('#size').textContent='En OBS pon la fuente a 1920 x 1080 y cambia el tamaño arrastrando las esquinas.';
       try{localStorage.setItem('sp_st',query());}catch(e){}
       var el=$('#url');
       if(el.value){el.value=el.value.split('&c1=')[0]+'&'+query();$('#test').href=el.value;}
@@ -299,6 +303,13 @@ html.w body{background:transparent}
   function widget(clientId,refresh){
     var access=null,expires=0,prog={ms:0,dur:1,at:0,on:false},lastId=null,wait=4000,card=$('#card');
     paint(card,readStyle(location.hash.slice(1)));
+    /* escala el widget para llenar la fuente, sea del tamaño que sea */
+    var box=$('#fit');
+    function fit(){
+      var k=Math.min(innerWidth/(box.offsetWidth+50),innerHeight/(box.offsetHeight+50));
+      box.style.transform='translate(-50%,-50%) scale('+k+')';
+    }
+    addEventListener('resize',fit);setInterval(fit,500);fit();
     var original=refresh,KEY='sp_rt_'+original.slice(-24);
     try{refresh=localStorage.getItem(KEY)||refresh;}catch(e){}
     function err(t){$('#wm').textContent=t||'';}
