@@ -346,6 +346,17 @@ html.w body{background:transparent}
       }).then(function(){setTimeout(tick,wait);});
     }
 
+    /* desplaza los textos que no caben, con pausa al principio y al final */
+    setInterval(function(){
+      card.querySelectorAll('.title,.artist').forEach(function(e){
+        e.style.textOverflow='clip';
+        if(e.dataset.t!==e.textContent){e.dataset.t=e.textContent;e.dataset.x=-40;}
+        var x=+e.dataset.x+1;
+        if(x>e.scrollWidth-e.clientWidth+40)x=-40;
+        e.dataset.x=x;e.scrollLeft=x;
+      });
+    },40);
+
     setInterval(function(){
       if(!prog.on)return;
       var ms=Math.min(prog.dur,prog.ms+(Date.now()-prog.at));
