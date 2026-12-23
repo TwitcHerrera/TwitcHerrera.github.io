@@ -66,6 +66,8 @@ html.w body{background:transparent}
 .card .title{font-family:var(--tf,var(--display))}
 .card .bar{background:rgba(0,0,0,.45)}
 .card .bar i{background:linear-gradient(90deg,var(--c1,#1e8bff),var(--c2,#43d3ff))}
+.card .time{display:flex;justify-content:space-between;margin-top:.25rem;font:600 .8rem var(--body);font-variant-numeric:tabular-nums}
+.card.notime .time{display:none}
 .card.vert{flex-direction:column;text-align:center}
 .card.vert .art{width:100%;height:auto;aspect-ratio:1}
 .card.vert .info{width:100%;flex:none}
@@ -112,6 +114,7 @@ html.w body{background:transparent}
 <label>Carátula<select data-k="art"><option value="rnd">Redondeada</option><option value="sq">Cuadrada</option><option value="disc">Disco que gira</option><option value="noart">Sin carátula</option></select></label>
 <label>Letra del título<select data-k="tf"><option value="a">Anton</option><option value="b">Barlow</option><option value="s">Del sistema</option></select></label>
 <label class="chk"><input type="checkbox" data-k="bar">Barra de progreso</label>
+<label class="chk"><input type="checkbox" data-k="time">Tiempo de la canción</label>
 <label class="chk"><input type="checkbox" data-k="tag">Texto “Sonando ahora”</label>
 <label class="chk"><input type="checkbox" data-k="glow">Brillo</label>
 <label class="chk"><input type="checkbox" data-k="bd">Borde</label>
@@ -168,6 +171,7 @@ html.w body{background:transparent}
       <div class="title" id="t"></div>
       <div class="artist" id="a"></div>
       <div class="bar"><i id="p"></i></div>
+      <div class="time"><span class="now">0:00</span><span class="dur">0:00</span></div>
     </div>
   </div>
   <div class="wmsg" id="wm"></div>
@@ -183,18 +187,19 @@ html.w body{background:transparent}
   function hashParams(){return new URLSearchParams(location.hash.slice(1));}
 
   /* ================= DISEÑO ================= */
-  var DEF={c1:'#1e8bff',c2:'#43d3ff',bg:'#12192b',tx:'#f4f7ff',op:'92',cw:'440',lay:'h',rad:'10',art:'rnd',tf:'a',bar:'1',tag:'1',glow:'1',bd:'1'};
+  var DEF={c1:'#1e8bff',c2:'#43d3ff',bg:'#12192b',tx:'#f4f7ff',op:'92',cw:'440',lay:'h',rad:'10',art:'rnd',tf:'a',bar:'1',time:'1',tag:'1',glow:'1',bd:'1'};
   var FONTS={a:'"Anton",Impact,sans-serif',b:'"Barlow",sans-serif',s:'system-ui,sans-serif'};
   function readStyle(str){
     var c=Object.assign({},DEF),p=new URLSearchParams(str||'');
     for(var k in DEF)if(p.has(k))c[k]=p.get(k);
     return c;
   }
+  function clock(ms){var t=Math.floor(ms/1000),x=t%60;return Math.floor(t/60)+':'+(x<10?'0':'')+x;}
   function paint(el,c){
     [['--c1',c.c1],['--c2',c.c2],['--cbg',c.bg],['--tx',c.tx],['--op',c.op+'%'],['--cw',c.cw+'px'],['--rad',c.rad+'px'],['--tf',FONTS[c.tf]]]
       .forEach(function(v){el.style.setProperty(v[0],v[1]);});
     var on=el.classList.contains('on');
-    el.className='card '+c.lay+' '+c.art+(on?' on':'')+(c.bar==='1'?'':' nobar')+(c.tag==='1'?'':' notag')+(c.glow==='1'?'':' noglow')+(c.bd==='1'?'':' nobd');
+    el.className='card '+c.lay+' '+c.art+(on?' on':'')+(c.bar==='1'?'':' nobar')+(c.time==='1'?'':' notime')+(c.tag==='1'?'':' notag')+(c.glow==='1'?'':' noglow')+(c.bd==='1'?'':' nobd');
   }
 
   function customizer(){
@@ -205,6 +210,7 @@ html.w body{background:transparent}
     demo.querySelector('.title').textContent='Nombre de la canción';
     demo.querySelector('.artist').textContent='Artista';
     demo.querySelector('.bar i').style.width='45%';
+    demo.querySelector('.now').textContent='1:35';demo.querySelector('.dur').textContent='3:30';
     demo.querySelector('.art').style.background='linear-gradient(135deg,#ff5f8f,#ffd166 50%,#06d6a0)';
     $('#stage').appendChild(demo);
     function query(){return new URLSearchParams(cfg).toString();}
@@ -344,6 +350,7 @@ html.w body{background:transparent}
       if(!prog.on)return;
       var ms=Math.min(prog.dur,prog.ms+(Date.now()-prog.at));
       $('#p').style.width=(ms/prog.dur*100)+'%';
+      card.querySelector('.now').textContent=clock(ms);card.querySelector('.dur').textContent=clock(prog.dur);
     },250);
     tick();
   }
