@@ -68,10 +68,11 @@ html.w body{background:transparent}
 .card .bar i{background:linear-gradient(90deg,var(--c1,#1e8bff),var(--c2,#43d3ff))}
 .card .time{display:flex;justify-content:space-between;margin-top:.25rem;font:600 .8rem var(--body);font-variant-numeric:tabular-nums}
 .card.notime .time{display:none}
-.card{padding-right:calc(.75rem + var(--rad,10px) * .4)}
+.card{padding-inline:calc(.75rem + var(--rad,10px) * .4);text-align:left}
 .card.vert{flex-direction:column;text-align:center}
 .card.vert .art{width:100%;height:auto;aspect-ratio:1}
 .card.vert .info{width:100%;flex:none}
+.card.vert{border-radius:min(var(--rad,10px),36px);padding:calc(.75rem + min(var(--rad,10px),36px) * .35)}
 .card.mini .art{width:52px;height:52px}
 .card.mini .tag,.card.mini .artist{display:none}
 .card.disc .art{border-radius:50%;animation:spin 8s linear infinite}
